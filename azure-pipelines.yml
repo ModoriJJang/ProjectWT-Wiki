@@ -1,0 +1,24 @@
+steps:
+- checkout: self
+
+- script: |
+    echo "===== Wiki Sync 시작 ====="
+    git config user.email "ci@azuredevops.com"
+    git config user.name "Azure DevOps Wiki Sync"
+
+    # orphan 브랜치 생성
+    git checkout --orphan main
+
+    # commit 없으면 초기 commit
+    git add .
+    git commit -m "Initial Wiki sync" || echo "커밋할 변경 없음"
+
+    # GitHub remote 설정
+    git remote add github https://$(GITHUB_USER):$(GITHUB_TOKEN)@github.com/$(GITHUB_USER)/ProjectWT-Wiki.git
+
+    # 강제 push
+    git push -f github main
+  displayName: 'Sync Wiki to GitHub'
+  env:
+    GITHUB_USER: ModoriJJang
+    GITHUB_TOKEN: $(GITHUB_TOKEN)
